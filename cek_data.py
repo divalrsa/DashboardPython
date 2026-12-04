@@ -27,7 +27,7 @@ print(df["Geography"].str.strip().nunique()) # 3 (France, Germany, Spain)
 print(df["Gender"].str.strip().nunique()) # 2 (Male, Female)
 
 # Cek apakah pada kolom SUrname huruf depannya sudah kapital semua
-print(df["Surname"].str[0].str.istitle().sum())
+print(df["Surname"].str[0].str.istitle().sum()) #10000
 
 # Cek nilai minimum dan maksimum semua kolom numerik
 print(df.describe().T[["min", "50%", "max"]])
@@ -35,7 +35,7 @@ print(df.describe().T[["min", "50%", "max"]])
 # Cek apakah jumlah Customer ID sama dengan total baris
 print(df["CustomerId"].nunique() == len(df)) # True (Tidak ada sel kosong)
 
-# Cek nama marga yang mengandung karakter selain huruf, spasi, '
+# Cek nama marga yang mengandung karakter selain huruf, spasi, ' (terjadi karena ada kemungkinan kesalahan encoding)
 cek_surname = df[df["Surname"].str.contains(r"[^a-zA-Z\s'-]", na=False)]
 
 print("Daftar marga yang mengandung tanda tanya: ", cek_surname["Surname"].unique())
@@ -49,7 +49,4 @@ print("Jumlah baris dengan nilai K?:", (df["Surname"] == "K?").sum())
 print("Jumlah baris dengan nilai Y?:", (df["Surname"] == "Y?").sum())
 print("Jumlah baris dengan nilai Hs?Eh:", (df["Surname"] == "Hs?Eh").sum())
 
-print("\nTotal baris yang terdampak:", len(cek_surname))
-
-# Nama-nama di atas sudah ada di dalam dataset asli sehingga bukan kesalahan encoding python
-# Nama dibiarkan karena tidak terlalu berpengaruh terhadap analisis
+print("\nTotal baris yang terdampak:", len(cek_surname)) # 92
