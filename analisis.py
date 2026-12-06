@@ -74,11 +74,17 @@ print()
 
 per_tenure = (
     df.groupby("Tenure")
-    ["Balance"].mean()
+    .agg(
+        customer = ("CustomerId", "count"),
+        total_balance = ("Balance", "sum"),
+        rata2_balance = ("Balance", "mean"),
+    )
+    .sort_values("total_balance", ascending=False)
 )
 print(per_tenure)
 # Hasil: Customer yang lebih lama memiliki jumlah saldo yang lebih kecil 
-# dibandingkan dengan customer yang baru memiliki rekening di bank
+# dibandingkan dengan customer yang baru memiliki rekening di bank. pada rata2 saldo, meskipun jumlahnya sedikit,
+# customer baru (< 1 tahun) memiliki rata2 saldo terbesar (79.878).
 print()
 
 # Buat tabel silang
@@ -144,6 +150,14 @@ female memiliki rata2 saldo lebih besar. Pada usia 61+ rata2 saldo female dan ma
 Customer terbanyak berada pada rentang usia 31-40 tahun, sedangkan pada usia 61+ lebih sedikit, baik male maupun female.
 Meskipun memiliki rata2 saldo tertinggi, jumlah customer pada usia 51-60 female hanya sebanyak 391 orang.
 '''
+# TOP Tenure
+top_tenure = (
+    df.groupby("Tenure")
+    ["Balance"].sum()
+    .nlargest(5)
+)
+print(top_tenure) # Customer yang sudah sekian tahun yang memiliki saldo terbanyak.
+print()
 
 # Porsi berdasarkan geografi
 print(df["Geography"].value_counts(normalize=True)) # Sama dengan porsi_per_customer
@@ -159,4 +173,4 @@ tabel1.to_csv(folder / "pivot_geoprod_cust.csv")
 tabel2.to_csv(folder / "pivot_geoprod_balance.csv")
 tabel3.to_csv(folder / "pivot_agegen_balance.csv")
 tabel4.to_csv(folder / "pivot_agegen_cust.csv")
-jumlah_saldo_nol.to_csv(folder / "saldo_nol_geography")
+jumlah_saldo_nol.to_csv(folder / "saldo_nol_geography.csv")
