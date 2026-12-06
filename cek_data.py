@@ -12,28 +12,33 @@ df.info()
 
 # Cek duplikat
 print("Jumlah data duplikat: ", df.duplicated().sum()) # 0
+print()
 
 # Penulisan
 print(df["Geography"].value_counts())
 print(df["Gender"].value_counts())
 print(df["NumOfProducts"].value_counts())
+print()
 
 # Cek kolom dengan tipe float atau int
 print(df[["RowNumber", "CustomerId", "Balance", "CreditScore", "Age", "Tenure", "NumOfProducts"]].describe())
+print()
 
 # Cek apakah penamaan kolom konsisten
-print(df["Surname"].str.strip().nunique()) # 2932
 print(df["Geography"].str.strip().nunique()) # 3 (France, Germany, Spain)
 print(df["Gender"].str.strip().nunique()) # 2 (Male, Female)
 
 # Cek apakah pada kolom SUrname huruf depannya sudah kapital semua
 print(df["Surname"].str[0].str.istitle().sum()) #10000
+print()
 
 # Cek nilai minimum dan maksimum semua kolom numerik
 print(df.describe().T[["min", "50%", "max"]])
+print()
 
 # Cek apakah jumlah Customer ID sama dengan total baris
 print(df["CustomerId"].nunique() == len(df)) # True (Tidak ada sel kosong)
+print()
 
 # Cek nama marga yang mengandung karakter selain huruf, spasi, ' (terjadi karena ada kemungkinan kesalahan encoding)
 cek_surname = df[df["Surname"].str.contains(r"[^a-zA-Z\s'-]", na=False)]
