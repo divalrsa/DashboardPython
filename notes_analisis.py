@@ -36,7 +36,9 @@ df["kelompok_usia"] = pd.cut(
     labels = ["18-30", "31-40", "41-50", "51-60", "61+"],
 )
 
-#Tetapkan target, yaitu nasabah dengan 1 produk (terdapat peluang untuk ditawari produk lebih)
+# Analisis peluang banyak nasabah per negara yang bisa ditawari produk
+
+# Tetapkan target, yaitu nasabah dengan 1 produk (terdapat peluang untuk ditawari produk lebih)
 # dan dengan saldo > 0dengan asumsi nasabah masih memakai rekeningnya
 target = (df["NumOfProducts"] == 1) & (df["Balance"] > 0)
 
@@ -53,3 +55,8 @@ segmen = (
 )
 
 print(segmen.head(10))
+
+# Membuat tabel csv
+folder = Path("tabel analisis")
+per_geo.to_csv(folder / "saldo_taknol_per_geo.csv")
+segmen.to_csv(folder / "target_customer.csv")
