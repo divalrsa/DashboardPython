@@ -24,7 +24,7 @@ def singkat(x):
 
 # Filter
 df = muat_data()
-st.sidebar.header("Filter")
+st.sidebar.header("🔎 Filter")
 
 def pilih(label, kolom, urutan=None):
     opsi = urutan or sorted(df[kolom].unique())
@@ -38,33 +38,53 @@ if data.empty:
     st.stop()
 
 # KPI (dibandingkan dengan seluruh data)
-st.title("Dashboard Profil Nasabah")
+st.title(":material/bar_chart: Dashboard Profil Nasabah")
 negara_dipilih = sorted(data["Geography"].unique())
 st.caption(f"{angka(len(data))} dari {angka(len(df))} nasabah · "
         f"{len(negara_dipilih)} negara: {', '.join(negara_dipilih)}")
 kpi, semua = hitung_kpi(data), hitung_kpi(df)
-for kolom, judul, k, f in zip(
-        st.columns(4),
-        ["Nasabah", "Total saldo", "Rata-rata saldo", "Rasio saldo nol"],
-        kpi, [angka, singkat, angka, persen]):
-    kolom.metric(judul, f(kpi[k]))
-    kolom.caption(f"Semua: {f(semua[k])}")
+positif = data.loc[data["Balance"] > 0, "Balance"]
+rata_positif = angka(positif.mean()) if len(positif) else "-"
+
+k1, k2, k3, k4 = st.columns(4)
+
+k1.metric("Nasabah", angka(kpi["nasabah"]))
+k1.caption(f"{persen(kpi['nasabah'] / semua['nasabah'])} dari seluruh nasabah")
+
+k2.metric("Total saldo", singkat(kpi["total"]))
+k2.caption(f"{persen(kpi['total'] / semua['total'])} dari seluruh saldo")
+
+k3.metric("Rata-rata saldo", angka(kpi["rata"]))
+k3.caption(f"Tanpa saldo nol: {rata_positif}")
+
+k4.metric("Rasio saldo nol", persen(kpi["nol"]))
+k4.caption(f"{angka(data['saldo_nol'].sum())} nasabah")
 
 st.divider()
 
-# subjudul / isi
+# subjudul, grafik, tabel
 tab1, tab2, tab3, tab4, tab5 = st.tabs(
-    ["Negara", "Saldo & Produk", "Demografi", "Peluang", "Data"])
+    ["🌍 Negara", "💰 Saldo & Produk", "👥 Demografi",
+    "🎯 Peluang", "📋 Data"])
 
 with tab1:
     kiri, kanan = st.columns(2)
     kiri.plotly_chart(g.nasabah_negara(data))
     kanan.plotly_chart(g.porsi_negara(data))
 
-    st.dataframe(g.tabel_negara(data).style.format({
-        "total_balance": "{:,.0f}", "rata2_balance": "{:,.0f}",
-        "rata2_saldo_tak_nol": "{:,.0f}", "rasio_saldo_nol": "{:.1%}",
-        "rata2_creditscore": "{:.1f}", "indeks_saldo": "{:.2f}"}),
+    tabel = g.tabel_negara(data).rename(columns={
+        "Geography": "Negara",
+        "customer": "Nasabah",
+        "total_balance": "Total saldo",
+        "rata2_balance": "Rata-rata saldo",
+        "rata2_saldo_tak_nol": "Rata-rata saldo > 0",
+        "rasio_saldo_nol": "Rasio saldo nol",
+        "rata2_creditscore": "Rata-rata credit score",
+        "indeks_saldo": "Indeks saldo"})
+    st.dataframe(tabel.style.format({
+        "Total saldo": "{:,.0f}", "Rata-rata saldo": "{:,.0f}",
+        "Rata-rata saldo > 0": "{:,.0f}", "Rasio saldo nol": "{:.1%}",
+        "Rata-rata credit score": "{:.1f}", "Indeks saldo": "{:.2f}"}),
         hide_index=True)
 
 with tab2:
@@ -80,7 +100,6 @@ with tab2:
     kanan.plotly_chart(g.peta(data, "Geography", "NumOfProducts",
                             "Balance", "mean",
                             "Rata-rata saldo per negara dan produk"))
-#    st.caption("Kelompok 3 dan 4 produk sedikit, tafsirkan dengan hati-hati.")
 
 with tab3:
     kiri, kanan = st.columns(2)
@@ -96,6 +115,7 @@ with tab3:
 with tab4:
     st.write("Target: nasabah dengan 1 produk dan saldo > 0.")
     st.plotly_chart(g.target_segmen(data))
+    st.plotly_chart(g.rasio_target_segmen(data))
     n = st.slider("Jumlah segmen teratas di tabel", 3, 15, 10)
     tabel = g.tabel_segmen(data).nlargest(n, "jumlah_target")
     tabel["rasio_target"] *= 100
@@ -112,7 +132,7 @@ with tab5:
 
 # Insight
 st.divider()
-st.subheader("Insight Singkat")
+st.subheader("💡 Insight Singkat")
 negara = g.tabel_negara(data).set_index("Geography")
 segmen = g.tabel_segmen(data)
 teks = (
